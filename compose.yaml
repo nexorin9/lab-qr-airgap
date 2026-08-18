@@ -1,0 +1,94 @@
+# 检验扫码单向回传系统 · 一栈部署
+# 三个 service：
+#   api       — 工作站复核 API（Node LTS + Express 兼容 http）
+#   web       — React SPA（Vite 静态构建 + 自签 HTTPS preview）
+#   mock-lis  — LIS 替身（仅开发/演示环境使用；生产部署注释掉）
+#
+# 部署步骤：
+#   docker compose build          # 多阶段构建
+#   docker compose up -d          # 启动所有服务
+#   docker compose ps             # 验证 healthcheck
+#   docker compose logs api       # 查看 API 日志
+#   docker compose run --rm api node dist/encoder/cli.js encode --in tests/golden/sample.json --out png:/tmp/png
+#
+# 关闭 LIS 替身：移除 mock-lis 服务 + 把 api 的 LIS_BASE_URL 改为真实 LIS 地址。
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lab-qr-airgap/api:latest
+    container_name: lab-qr-airgap-api
+    command: ["node", "dist/api/server.js"]
+    restart: unless-stopped
+    ports:
+      - "7101:7101"
+    environment:
+      - LIS_BASE_URL=http://mock-lis:7100
+      - LIS_BEARER=change-me
+      - SQLITE_PATH=/app/data/airgap.sqlite
+      - API_PORT=7101
+      - LOG_LEVEL=info
+      - NODE_ENV=production
+    volumes:
+      - api-data:/app/data
+    depends_on:
+      mock-lis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7101/api/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lab-qr-airgap/web:latest
+    container_name: lab-qr-airgap-web
+    command: ["npx", "vite", "preview", "--host", "0.0.0.0", "--port", "5173", "--strictPort"]
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    environment:
+      - WEB_HTTPS_PORT=5173
+      - NODE_ENV=production
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('https://127.0.0.1:5173/').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+
+  mock-lis:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: lab-qr-airgap/mock-lis:latest
+    container_name: lab-qr-airgap-mock-lis
+    command: ["node", "dist/lis/mock-server.js"]
+    restart: unless-stopped
+    ports:
+      - "7100:7100"
+    environment:
+      - LIS_MOCK_PORT=7100
+      - SQLITE_PATH=/app/data/lis-mock.sqlite
+      - NODE_ENV=production
+    volumes:
+      - api-data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:7100/healthz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  api-data:
+    name: lab-qr-airgap-data

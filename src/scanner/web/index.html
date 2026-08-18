@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>检验扫码单向回传系统 · 工作站扫码</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --fg: #16181d;
+        --muted: #5b6472;
+        --line: #d8dee8;
+        --ok-fg: #0f7b4a;
+        --bad: #c02636;
+        --accent: #1b62d6;
+        --bg-soft: #f4f6fa;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 15px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+        color: var(--fg);
+        padding: 20px 18px 48px;
+        max-width: 760px;
+        margin-inline: auto;
+      }
+      h1 { font-size: 20px; margin: 0 0 4px; }
+      .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+      button {
+        font: inherit;
+        padding: 9px 18px;
+        border-radius: 6px;
+        border: 1px solid var(--line);
+        background: #fff;
+        cursor: pointer;
+      }
+      button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+      button.danger { border-color: var(--bad); color: var(--bad); }
+      button:disabled { opacity: .5; cursor: not-allowed; }
+      /* The capture canvas is a scratch buffer for getImageData — never shown. */
+      #grab { display: none; }
+      #video { width: 100%; border-radius: 8px; background: #000; aspect-ratio: 4 / 3; }
+      #preview { display: none; }
+      .card { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-top: 16px; }
+      .status { font-size: 13px; color: var(--muted); min-height: 22px; margin-top: 10px; }
+      .track { height: 9px; border-radius: 5px; background: var(--bg-soft); overflow: hidden; }
+      .bar { height: 100%; width: 0%; background: var(--accent); transition: width .12s linear; }
+      .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+      .muted { color: var(--muted); }
+      .badge {
+        display: inline-block; padding: 2px 10px; border-radius: 99px;
+        font-size: 12px; font-weight: 600;
+      }
+      .badge.ok { background: #e5f6ec; color: var(--ok-fg); }
+      .badge.bad { background: #fdeaec; color: var(--bad); }
+      table { border-collapse: collapse; width: 100%; font-size: 13px; }
+      th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); }
+      code { background: var(--bg-soft); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+      ol.guide { margin: 8px 0 0; padding-left: 22px; font-size: 13px; color: var(--muted); }
+    </style>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <!-- Camera surface + offscreen scratch canvas. Kept in index.html (not JSX)
+         so the capture loop in scan.ts can own them directly: rVFC callbacks
+         must not be tied to React re-render timing. -->
+    <div id="preview">
+      <video id="video" playsinline muted></video>
+    </div>
+    <canvas id="grab"></canvas>
+
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

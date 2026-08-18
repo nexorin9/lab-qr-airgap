@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <title>lab-qr-airgap · 编码端实时渲染</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root { color-scheme: light dark; }
+      html, body { margin: 0; padding: 0; height: 100%; font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+      body { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; background: #111; color: #eee; }
+      #stage { width: min(90vw, 90vh); aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; background: #fff; border-radius: 8px; }
+      canvas { width: 100%; height: 100%; image-rendering: pixelated; }
+      #meta { display: flex; gap: 16px; flex-wrap: wrap; font-size: 14px; opacity: 0.9; }
+      #meta b { font-weight: 600; }
+      #controls { display: flex; gap: 8px; }
+      button { padding: 6px 12px; font-size: 14px; border-radius: 6px; border: 1px solid #444; background: #222; color: #eee; cursor: pointer; }
+      button:disabled { opacity: 0.4; cursor: not-allowed; }
+      #log { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; opacity: 0.7; max-width: 90vw; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="qr"></canvas></div>
+    <div id="meta">
+      <span><b>FPS</b> <span id="fps">-</span></span>
+      <span><b>frames</b> <span id="frames">0</span></span>
+      <span><b>generation</b> <span id="gen">-</span></span>
+      <span><b>K</b> <span id="k">-</span></span>
+      <span><b>blockLen</b> <span id="blocklen">-</span></span>
+      <span><b>payloadFnv</b> <span id="fnv">-</span></span>
+      <span><b>totalLen</b> <span id="totallen">-</span></span>
+    </div>
+    <div id="controls">
+      <button id="btn-restart">重启流</button>
+      <button id="btn-wakelock" disabled>唤醒屏幕</button>
+    </div>
+    <div id="log"></div>
+
+    <script type="module">
+      // Lightweight bootstrap so the browser-side modules don't need a bundler.
+      import { mountCanvasRenderer } from "__CANVAS_RENDERER_SRC__";
+      import { acquireWakeLock, releaseWakeLock } from "__WAKE_LOCK_SRC__";
+      window.__labQrAirgap = { mountCanvasRenderer, acquireWakeLock, releaseWakeLock };
+      window.dispatchEvent(new Event("lab-qr-airgap:ready"));
+    </script>
+  </body>
+</html>

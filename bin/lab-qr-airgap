@@ -1,0 +1,53 @@
+#!/usr/bin/env node
+// Unified CLI entry. Two modes:
+//
+//   1) Production (after `npm run build`): dist/cli/index.js exists, run it
+//      directly with node. Fast startup, no TS loader.
+//
+//   2) Development: dist/ absent. Spawn `npx --no-install tsx` against
+//      src/cli/index.ts. Slower but always reflects the latest TS source.
+//
+// Why the explicit runCli() call in the production path: when this bin
+// script imports the compiled dist module, the module's own main-detection
+// (`import.meta.url === file://...${process.argv[1]}`) does NOT fire
+// because process.argv[1] points at the bin wrapper, not at the dist
+// module. We must call runCli ourselves to actually dispatch the
+// command. This was a latent bug in Task 15's first cut that only
+// surfaced when Task 29's env validation caused silent exit-0 in the
+// production path while the dev path correctly exited 1.
+
+import { existsSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const projectRoot = resolve(here, "..");
+const distEntry = resolve(projectRoot, "dist/cli/index.js");
+const srcEntry = resolve(projectRoot, "src/cli/index.ts");
+
+if (existsSync(distEntry)) {
+  // Production path: import the compiled JS module and dispatch runCli
+  // ourselves. The dist module exports runCli; its own self-invocation
+  // block only runs when it's the direct entry, not when imported here.
+  const mod = await import(distEntry);
+  const code = await mod.runCli(process.argv.slice(2));
+  process.exit(code);
+} else {
+  // Development path: hand off to the local tsx binary so we don't need
+  // to register the loader here.
+  const result = spawnSync(
+    "npx",
+    ["--no-install", "tsx", srcEntry, ...process.argv.slice(2)],
+    {
+      stdio: "inherit",
+      cwd: projectRoot,
+      env: process.env,
+    },
+  );
+  if (result.error) {
+    process.stderr.write(`[cli] failed to spawn tsx: ${result.error.message}\n`);
+    process.exit(1);
+  }
+  process.exit(result.status ?? 1);
+}

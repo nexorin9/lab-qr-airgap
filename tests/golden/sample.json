@@ -1,0 +1,32 @@
+{
+  "sample_id": "LAB2024081500123",
+  "patient_id": "P12345678",
+  "test_time": "2026-08-18T14:30:00Z",
+  "device_sn": "BC-6800-A07",
+  "items": [
+    {
+      "code": "WBC",
+      "value": 6.8,
+      "unit": "10^9/L",
+      "ref_low": 4,
+      "ref_high": 10,
+      "flag": "normal"
+    },
+    {
+      "code": "HGB",
+      "value": 135,
+      "unit": "g/L",
+      "ref_low": 120,
+      "ref_high": 160,
+      "flag": "normal"
+    },
+    {
+      "code": "PLT",
+      "value": 250,
+      "unit": "10^9/L",
+      "ref_low": 100,
+      "ref_high": 300,
+      "flag": "normal"
+    }
+  ]
+}

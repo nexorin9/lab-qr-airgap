@@ -1,0 +1,62 @@
+{
+  "name": "lab-qr-airgap",
+  "version": "0.1.0",
+  "description": "检验扫码单向回传系统：隔离网段仪器通过 QR 流把结构化检验记录回传到工作站并写入 LIS",
+  "type": "module",
+  "main": "dist/cli/index.js",
+  "bin": {
+    "lab-qr-airgap": "./bin/lab-qr-airgap"
+  },
+  "scripts": {
+    "dev": "vite",
+    "dev:https": "vite --config vite.config.ts",
+    "dev:encode": "tsx src/encoder/cli.ts encode --out stream:web",
+    "encode": "tsx src/encoder/cli.ts",
+    "scan": "tsx src/scanner/cli.ts",
+    "api": "tsx src/api/server.ts",
+    "mock-lis": "tsx src/lis/mock-server.ts",
+    "build": "tsc -p tsconfig.json && vite build && cp src/store/schema.sql dist/store/schema.sql",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "smoke": "bash scripts/demo.sh",
+    "demo": "bash scripts/demo.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "better-sqlite3": "^13.0.3",
+    "commander": "^12.0.0",
+    "dotenv": "^16.4.5",
+    "jsqr": "^1.4.0",
+    "pngjs": "^5.0.0",
+    "qrcode": "^1.5.3",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.45.0",
+    "@types/better-sqlite3": "^7.6.10",
+    "@types/node": "^20.14.0",
+    "@types/pngjs": "^6.0.5",
+    "@types/qrcode": "^1.5.5",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-basic-ssl": "^1.1.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "tsx": "^4.16.0",
+    "typescript": "^5.5.0",
+    "vite": "^5.3.0",
+    "vitest": "^1.6.0"
+  },
+  "keywords": [
+    "lab",
+    "hospital",
+    "airgap",
+    "qr",
+    "fountain-code",
+    "lt-codes",
+    "lab-information-system"
+  ],
+  "license": "MIT"
+}
